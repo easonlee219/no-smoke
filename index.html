@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>酒癮複診問卷 語音版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com/">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f8f7,#0d1a19);--card:light-dark(#ffffff,#152625);--ink:light-dark(#122322,#e6f1ef);--mute:light-dark(#4d6462,#a2b8b5);
+ --acc:light-dark(#0b6e66,#4fc3b4);--acc2:light-dark(#d9efeb,#1d3a37);--warm:light-dark(#c2410c,#fb923c);--line:light-dark(#d5e2e0,#28403d);--on:light-dark(#0b6e66,#2f9d91)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--acc);color:#fff;padding:14px 20px}
+header .in{max-width:900px;margin:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0;font-weight:700;flex:1}
+header .bar{flex-basis:100%;height:8px;background:rgba(255,255,255,.25);border-radius:4px;overflow:hidden}
+header .bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+header #progText{font-size:15px;opacity:.9}
+main{max-width:900px;margin:auto;padding:20px 16px 140px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 24px}
+h2{font-size:clamp(26px,4.5vw,36px);line-height:1.25;margin:6px 0 14px}
+.code{display:inline-block;font-size:15px;color:var(--acc);background:var(--acc2);border-radius:999px;padding:2px 12px}
+.sec{font-size:16px;color:var(--mute);margin:0}
+.intro{background:var(--acc2);border-radius:12px;padding:10px 14px;font-size:17px}
+.note{color:var(--mute);font-size:16px;margin:0 0 16px}
+.text{white-space:pre-line;font-size:19px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin-top:18px}
+.opts.many{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+button{font:inherit;cursor:pointer;border-radius:14px;min-height:56px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.opt{background:var(--card);color:var(--ink);border:2px solid var(--line);padding:14px 16px;text-align:left;font-size:21px;line-height:1.35}
+.opt:hover{border-color:var(--acc)}
+.opt.on{background:var(--on);border-color:var(--on);color:#fff}
+.done,.big{background:var(--acc);color:#fff;border:0;padding:14px 28px;font-size:21px;font-weight:700}
+.big.alt{background:var(--acc2);color:var(--acc)}
+.skip,.ghost{background:transparent;color:var(--mute);border:2px dashed var(--line);font-size:17px}
+.opts.id{grid-template-columns:minmax(0,1fr) auto}
+input{font:inherit;font-size:24px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
+#dock{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+#dock .in{max-width:900px;margin:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#status{display:flex;align-items:center;gap:10px;flex:1;font-size:17px}
+#status i{width:18px;height:18px;border-radius:50%;background:var(--line);flex:none}
+#status[data-k=speaking] i{background:var(--acc);animation:p 1s infinite}
+#status[data-k=listening] i{background:var(--warm);animation:p .7s infinite}
+#status[data-k=waittap] i,#status[data-k=waitmic] i{background:var(--warm)}
+@keyframes p{50%{transform:scale(1.4);opacity:.5}}
+@media (prefers-reduced-motion:reduce){#status i{animation:none!important}}
+#heard{flex-basis:100%;color:var(--mute);font-size:16px;min-height:1em}
+#micBtn{flex-basis:100%;background:var(--warm);color:#fff;border:0;font-size:22px;font-weight:700;min-height:70px}
+#typeBox{flex-basis:100%;display:flex;gap:8px}#typeBox[hidden]{display:none}
+#typeBox input{font-size:18px}
+.lead{font-size:clamp(28px,5vw,40px);line-height:1.2;margin:0 0 12px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.small{font-size:15px;color:var(--mute)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin:16px 0}
+.sum div{background:var(--acc2);border-radius:12px;padding:10px 14px;font-size:20px}.sum b{display:block;font-size:14px;color:var(--mute);font-weight:500}
+.care{border:2px solid var(--warm);border-radius:14px;padding:12px 16px;margin:12px 0}
+label{display:block;margin:12px 0 4px;font-size:16px}label.ck{display:flex;gap:10px;align-items:center}label.ck input{width:22px;height:22px}
+pre{white-space:pre-wrap;font-size:13px;background:var(--bg);padding:10px;border-radius:8px;max-height:300px;overflow:auto}
+#toast{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;z-index:9;max-width:90vw}
+[hidden]{display:none!important}
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center}
+.hero svg{width:110px;height:110px}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.hero svg{width:80px;height:80px}section{padding:22px 16px}}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="secTitle">酒癮複診問卷</h1><span id="progText"></span><div class="bar"><i id="progBar"></i></div></div></header>
+<main>
+<section id="startView">
+ <div class="hero">
+  <svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="var(--acc2)"></circle><rect x="44" y="22" width="32" height="52" rx="16" fill="var(--acc)"></rect><path d="M32 60a28 28 0 0 0 56 0" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round"></path><path d="M60 88v14M46 102h28" stroke="var(--acc)" stroke-width="7" stroke-linecap="round"></path></svg>
+  <div><p class="lead">用說的，就能填問卷</p><p>選「用說的作答」，電腦會一題一題念給您聽。聽到「嗶」一聲後，直接說出答案，電腦會自動幫您選好。想自己看、自己點，就選「自己點選作答」。中途也可以隨時切換。</p></div>
+ </div>
+ <div class="row"><button class="big" id="startBtn">用說的作答</button><button class="big alt" id="tapBtn">自己點選作答</button></div>
+ <div class="row"><button class="ghost" id="setBtn">工作人員設定</button></div>
+ <p class="small" id="voiceInfo">語音：Google 國語（臺灣）</p><p class="small" id="micInfo">開始後，瀏覽器會詢問是否允許使用麥克風，請按「允許」（建議於 http://localhost 或 https:// 開啟，瀏覽器會記住權限）。</p>
+</section>
+<section id="qView" hidden="">
+ <p class="sec"><span class="code" id="qCode"></span></p>
+ <p class="intro" id="secIntro" hidden=""></p>
+ <h2 id="qTitle"></h2>
+ <p class="note" id="qNote"></p>
+ <div class="text" id="qText" hidden=""></div>
+ <div id="opts" class="opts"></div>
+</section>
+<section id="pauseView" hidden="">
+ <p class="lead">先暫停一下</p><p id="pauseText"></p>
+ <div class="row"><button class="big" id="pauseGo">我了解了，繼續作答</button></div>
+</section>
+<section id="voidView" hidden="">
+ <p class="lead">這次作答需要重新填寫</p><p id="voidText"></p><p class="small" id="voidPair"></p>
+ <div class="row"><button class="big" id="voidGo">重新作答</button><button class="big" id="voidEnd" hidden="">結束</button></div>
+</section>
+<section id="doneView" hidden="">
+ <p class="lead">問卷已完成，謝謝您！</p><p>請把這個畫面給工作人員看。</p>
+ <div class="sum" id="doneSum"></div>
+ <div class="care" id="doneCare" hidden=""><b>請跟工作人員說一聲，我們會關心您。</b><br>如果需要有人聽您說說話，也可以撥打 衛福部安心專線 1925（24小時免付費）。</div>
+ <p class="small" id="upState"></p>
+ <details><summary class="small">工作人員檢視：這次送出的資料</summary><pre id="staffJson"></pre></details>
+ <div class="row"><button class="big" id="again">下一位</button></div>
+</section>
+<section id="setView" hidden="">
+ <p class="lead">工作人員設定</p>
+ <p class="small">這些設定只存在這台裝置的瀏覽器裡。</p>
+ <label for="sEndpoint">Google Apps Script 網址（結尾是 /exec）</label><input id="sEndpoint" placeholder="https://script.google.com/macros/s/…/exec">
+ <label for="sToken">通關碼（要和 Apps Script 裡的 TOKEN 一樣）</label><input id="sToken">
+ <div class="row"><button class="ghost" id="sTest">測試連線</button><span class="small" id="sTestOut"></span></div>
+ <label for="sRate">語速（0.7 慢 ～ 1.3 快）</label><input id="sRate" type="number" step="0.05" min="0.6" max="1.5">
+ <div class="row"><button class="ghost" id="sVoice">試聽語音</button></div>
+ <label for="sMin">學員編碼最少／最多幾個數字</label><div class="row" style="margin:0"><input id="sMin" type="number" style="width:120px"><input id="sMax" type="number" style="width:120px"></div>
+ <label class="ck"><input type="checkbox" id="sNotices">念出開頭四段說明</label>
+ <label class="ck"><input type="checkbox" id="sVoided">作廢的作答也上傳（狀態標「作廢」）</label>
+ <label class="ck"><input type="checkbox" id="sReveal">作廢時在畫面上顯示是哪兩題不一致</label>
+ <label class="ck"><input type="checkbox" id="sType">測試模式：用打字代替說話</label>
+ <div class="row"><button class="big" id="sSave">儲存</button></div>
+</section>
+</main>
+<div id="dock"><div class="in">
+ <div id="status" data-k="idle"><i></i><span id="statusText"></span></div>
+ <button class="ghost" id="modeBtn">改成自己點選</button><button class="ghost" id="backBtn">上一題</button><button class="ghost" id="repeatBtn">重聽題目</button>
+ <div id="heard"></div>
+ <button id="micBtn" hidden=""></button>
+ <div id="typeBox" hidden=""><input id="typeIn" placeholder="打字代替說話，例如：有一點"><button class="done" id="typeGo">送出</button></div>
+ <div id="toast" hidden=""></div>
+ <button id="restart" class="ghost" hidden="">重來</button>
+</div></div>
+<script>
+const SCALE5 = [
+  {key:'0',label:'完全沒有',score:0,p:['完全沒有','都沒有','完全不會','從來沒有','沒有','不會','沒什麼','零分','零'],weak:['還好','還可以','不太會']},
+  {key:'1',label:'輕微',score:1,p:['輕微','一點點','有一點','一些些','稍微','有點','一點','少許','輕度','不太嚴重','不嚴重','沒有很嚴重','沒那麼嚴重','一分'],weak:['偶爾','有時候','還好']},
+  {key:'2',label:'中等程度',score:2,p:['中等程度','中等','中度','普通','一般般','一般','中間','還蠻','兩分','二分'],weak:['有時候','蠻常']},
+  {key:'3',label:'厲害',score:3,p:['厲害','嚴重','很多','很常','常常','蠻嚴重','滿嚴重','蠻厲害','滿厲害','三分'],weak:[]},
+  {key:'4',label:'非常厲害',score:4,p:['非常厲害','非常嚴重','很嚴重','超嚴重','超級嚴重','非常','超級','很厲害','極度','受不了','每天都','四分'],weak:[]},
+];
+const SCALE_GAME = [
+  {key:'1',label:'極不符合',score:1,p:['極不符合','完全不符合','非常不符合','很不符合','完全不會','完全沒有','從來不會','從來沒有','絕對沒有','不玩手機遊戲','沒有玩手機遊戲','我不玩','不玩遊戲','沒在玩','不玩'],weak:[]},
+  {key:'2',label:'不符合',score:2,p:['不符合','不太符合','不會','沒有','不是','不太會','比較不會'],weak:['很少','偶爾']},
+  {key:'3',label:'符合',score:3,p:['符合','有符合','會','有','是','對','有時候會','有一點'],weak:['偶爾會','有時候']},
+  {key:'4',label:'非常符合',score:4,p:['非常符合','很符合','完全符合','非常會','常常','經常','一直','每次','總是','真的會','超符合'],weak:[]},
+];
+const SCALE_PHQ = [
+  {key:'0',label:'0完全沒有',say:'完全沒有',score:0,num:0,p:['完全沒有','都沒有','從來沒有','沒有','不會','零'],weak:['還好']},
+  {key:'1',label:'1幾天',say:'幾天',score:1,num:1,p:['幾天','少數幾天','一兩天','兩三天','偶爾','有時候','有幾天','一些時候','一點點'],weak:['有一點','有']},
+  {key:'2',label:'2一半以上天數',say:'一半以上天數',score:2,num:2,p:['一半以上天數','一半以上','超過一半','一半','大部分','很多天','常常','經常','蠻常'],weak:['滿多']},
+  {key:'3',label:'3幾乎每天',say:'幾乎每天',score:3,num:3,p:['幾乎每天','每天','天天','一直','整天','每一天','都是這樣'],weak:[]},
+];
+const YES_NO_HAS = [
+  {key:'有',label:'有',p:['有需要','需要','想要','有','要','想'],weak:['好','可以']},
+  {key:'無',label:'無',p:['沒有需要','不需要','不用','不要','不想','沒有','無','沒'],weak:[]},
+];
+const YES_NO_IS = [
+  {key:'是',label:'是',p:['是','對','會','沒錯','有'],weak:['嗯']},
+  {key:'否',label:'否',p:['不是','不會','否','不對','沒有','不'],weak:[]},
+];
+
+const SURVEY = {
+  title:'酒癮複診問卷',
+  sections:[
+  {id:'basic', title:'基本資料及說明', items:[
+    {type:'notice', title:'【平安回家】行車安全與法律重要提醒', text:
+'院區內切勿吸任何菸品，開車騎車請留意物質使用及精神狀況，您的安全與自由，是我們最大的心願！\n\n毒駕酒駕，法不容許：施用依托咪酯（喪屍煙彈）等非法物質或飲酒駕車屬嚴重犯罪！可能判刑之外，更會吊銷駕照、重罰金錢。\n\n精神不佳不上路：若疲勞，請充分休息，安全狀況下再開車騎車。身體不適，需儘速前往內外科門診或急診評估處置。\n\n美沙冬等藥物劑量配合專業調整：請配合醫師專業評估，配合劑量調整。'},
+    {type:'notice', title:'問卷需填答正確', text:
+'您好，為了維護服務品質，迅速確實為您服務，請您確實填寫您的編號，並確實填答問卷（內容無矛盾不一致之處）。\n\n若編號或問卷內容有錯誤，將無法為您預先掛號，需依一般流程，現場填答問卷，核對編號與內容正確後，再去掛號窗口掛號。\n\n以上說明，謝謝您！'},
+    {type:'notice', title:'到診前評估問卷電子化說明', text:
+'您好，到診前評估問卷已全面電子化，再請協助配合以下事項：\n\n1. 預約方案：按以下規範時間填寫，即可享預約掛號服務。週一至週四到診：於到診前一天的00:00-23:59填寫。週五到診：請提前於週三14:00-週四13:59填寫完畢。\n\n2. 現場填寫：無法預約，請於週一至週四13:00~15:00或週五9:00~10:00報到。我們將於11號診間提供QR-code，掃描即可填寫。填寫完請出示問卷回覆畫面給工作人員，也可選擇出示截圖。\n\n最後，請您保護自己手機上的隱私，包含本院發放之問卷與訊息。'},
+    {type:'notice', title:'檢驗結果說明', text:
+'為了維護大家的治療品質與權益，我了解檢驗報告需主動於下次來診時詢問，當面與醫護等工作人員確認報告結果，諮詢後續處置。以上說明。'},
+    {id:'B_E', code:'E', type:'single', required:true, title:'以上訊息是否知悉並同意？',
+     note:'若有疑問請暫停作答，並詢問工作人員，也可撥打03-3698553#3003，將由個管師向您說明。',
+     options:[{key:'同意',label:'已知悉並同意',p:['已知悉並同意','知悉並同意','知道並同意','知道也同意','同意','知道了','知道','了解','明白','好','可以','沒問題','OK','ok','是','對','有'],weak:['嗯']}],
+     say:'以上訊息，您是否知悉並同意？如果知道並同意，請說「同意」；如果有疑問，請說「有疑問」。', noList:true,
+     refuse:['不同意','不知道','不了解','不懂','有問題','有疑問','不清楚','不要']},
+    {id:'B_F', code:'F', type:'idcode', required:true, title:'請問您的學員編碼（病歷號＋身份證末兩碼）？',
+     note:'若填寫錯誤則無法預約掛號。請翻開您的手冊、小卡或看診收據查詢您的病歷號。為確保您的隱私，請勿留下完整身份證字號，謝謝！',
+     say:'請問您的學員編碼？也就是病歷號，再加上身分證的最後兩碼。請一個數字一個數字慢慢唸。'},
+    {id:'B_G', code:'G', type:'single', required:true, title:'到診時間',
+     note:'請選擇您的到診時間。週一至週四到診則僅可於前一日填寫，週五到診限於週三14:00-週四13:59填寫，不可提前填寫。當日填寫則無預約掛號服務。',
+     say:'請問您的到診時間？',
+     options:[
+      {key:'明日下午',label:'明日下午診 (週一~週四診)',say:'明天下午的門診',p:['明日下午診','明日下午','明天下午','明天','明日']},
+      {key:'週五上午',label:'週五上午診（限於週三14:00-週四13:59填寫有效）',say:'星期五上午的門診',p:['週五上午診','週五上午','週五','星期五','禮拜五']},
+      {key:'當日現場',label:'門診現場/到診當日填寫（沒有預掛，週一至週四請於下午15:00前報到，週五請於上午10:00前報到）',say:'今天現場填寫',p:['門診現場','到診當日','現場填寫','現場','今天','當天','當日','現在','已經在醫院','人在這裡']},
+     ]},
+    {id:'B_H', code:'H', type:'single', required:true, title:'請問您今日的看診身份為？',
+     options:[
+      {key:'自戒酒癮',label:'自戒酒癮',say:'自己想戒酒',p:['自戒酒癮','自己戒酒','自己要戒','自己想戒','自己戒','自願','自己來','自戒','戒酒']},
+      {key:'考駕照',label:'考駕照看診 (若本次為第12或13次回診，請通知11診人員)',say:'考駕照看診',p:['考駕照看診','考駕照','駕照','考照','重考']},
+      {key:'緩起訴',label:'酒癮緩起訴看診',say:'酒癮緩起訴看診',p:['酒癮緩起訴','緩起訴','檢察官','地檢署']},
+      {key:'其他',label:'其他（如法院要求易科罰金看診等）',say:'其他，例如法院要求、易科罰金',p:['易科罰金','法院要求','法院','其他','別的']},
+     ]},
+  ]},
+  {id:'bsrs', title:'簡式健康表', intro:'請您仔細回想在最近一星期中（包括今天），這些問題使您感到困擾或苦惱的程度。', items:[
+    {id:'BSRS_A', code:'A', type:'single', required:true, title:'睡眠困難，譬如難以入睡、易醒或早醒', options:SCALE5},
+    {id:'BSRS_B', code:'B', type:'single', required:true, title:'感覺緊張不安', options:SCALE5},
+    {id:'BSRS_C', code:'C', type:'single', required:true, title:'覺得容易苦惱或動怒', options:SCALE5},
+    {id:'BSRS_D', code:'D', type:'single', required:true, title:'感覺憂鬱、心情低落', options:SCALE5},
+    {id:'BSRS_E', code:'E', type:'single', required:true, title:'覺得比不上別人', options:SCALE5},
+    {id:'BSRS_F', code:'F', type:'single', required:true, title:'有自殺的想法', options:SCALE5, safety:{min:2},
+     note:'本問卷調查無法提供即時醫療諮詢等服務。若您有中等程度、厲害或非常厲害的自殺想法，宜考慮尋求心理諮詢或諮詢專業醫師。若有需要，可到專業醫療院所求助。'},
+  ]},
+  {id:'game', title:'短版手機遊戲成癮量表', items:[
+    {id:'GAME_A', code:'A', type:'single', required:true, title:'我曾因長時間玩手機遊戲而眼睛酸澀、肌肉痠痛或有其他身體不適', options:SCALE_GAME},
+    {id:'GAME_B', code:'B', type:'single', required:true, title:'我常原本沒有打算玩手機遊戲， 我常原本沒有打算玩手機遊戲， 卻會忍不住拿起手機來玩一下 (滑一下)',
+     say:'我常原本沒有打算玩手機遊戲，卻會忍不住拿起手機來玩一下、滑一下', options:SCALE_GAME},
+    {id:'GAME_C', code:'C', type:'single', required:true, title:'在過去的 3個月裡， 我感覺需要更常玩手機遊戲， 或玩更久的時間才覺得我玩夠了', options:SCALE_GAME},
+    {id:'GAME_D', code:'D', type:'single', required:true, title:'如果不能玩手機遊戲，我會覺得靜不下心、感到很煩躁', options:SCALE_GAME},
+  ]},
+  {id:'smoke', title:'菸癮', items:[
+    {id:'SMOKE_A', code:'A', type:'single', required:true, title:'有沒有治療菸癮的需求？', options:YES_NO_HAS},
+    {id:'SMOKE_B', code:'B', type:'single', required:true, title:'起床後多久抽第一次菸？', unit:'min', options:[
+      {key:'5分內',label:'5分鐘以內',say:'五分鐘以內',score:3,range:[0,5],p:['五分鐘以內','5分鐘以內','馬上','一起床','起床就','立刻','睜開眼','一醒來']},
+      {key:'5-30',label:'5-30分鐘',say:'五到三十分鐘',score:2,range:[5.01,30],p:['半小時內','半個小時內']},
+      {key:'31-60',label:'31-60分鐘',say:'三十一到六十分鐘',score:1,range:[30.01,60],p:['一個小時內','一小時內']},
+      {key:'60以上',label:'60分鐘以上',say:'六十分鐘以上',score:0,range:[60.01,99999],p:['六十分鐘以上','60分鐘以上','一個小時以上','一小時以上','很久','中午','下午','不抽菸','沒有抽菸','沒抽菸','不抽']},
+    ]},
+    {id:'SMOKE_C', code:'C', type:'single', required:true, title:'在禁菸區不能吸菸會難以忍受嗎？', options:[
+      {key:'是',label:'是',score:1,p:['難以忍受','受不了','忍不住','很難受','會','是','對','有'],weak:['嗯']},
+      {key:'否',label:'否',score:0,p:['可以忍受','忍得住','還好','不會','不是','否','沒有','不']}]},
+    {id:'SMOKE_D', code:'D', type:'single', required:true, title:'哪根菸最難放棄？', options:[
+      {key:'早上第一支',label:'早上第一支菸',say:'早上第一支菸',score:1,p:['早上第一支菸','早上第一支','第一支','早上那支','早上']},
+      {key:'其他',label:'其他',score:0,p:['其他','飯後','晚上','下午','睡前','別的','都一樣','不抽']}]},
+    {id:'SMOKE_E', code:'E', type:'single', required:true, title:'一天最多抽幾支菸？', unit:'count', options:[
+      {key:'≤10',label:'10支或更少',say:'十支或更少',score:0,range:[0,10],p:['十支或更少','十支以下','半包','不抽','沒有抽','很少']},
+      {key:'11-20',label:'11-20支',say:'十一到二十支',score:1,range:[11,20],p:['一包']},
+      {key:'21-30',label:'21-30支',say:'二十一到三十支',score:2,range:[21,30],p:['一包半']},
+      {key:'≥31',label:'31支以上',say:'三十一支以上',score:3,range:[31,99999],p:['兩包','二包','三包','兩包以上']},
+    ]},
+    {id:'SMOKE_F', code:'F', type:'single', required:true, title:'起床後幾小時內是一天中抽最多菸的時候？', options:YES_NO_IS.map(o=>({...o,score:o.key==='是'?1:0}))},
+    {id:'SMOKE_G', code:'G', type:'single', required:true, title:'當嚴重生病時，幾乎每天臥病在床還抽菸嗎？', options:YES_NO_IS.map(o=>({...o,score:o.key==='是'?1:0}))},
+  ]},
+  {id:'phq', title:'病人健康問卷', intro:'在過去兩個星期，有多少時候您受到以下任何問題所困擾？', introOriginal:'下列問題是詢問您過去一年來使用酒精性飲料的情形', items:[
+    {id:'PHQ_A', code:'A', type:'single', required:true, title:'做事時提不起勁或沒有樂趣', options:SCALE_PHQ},
+    {id:'PHQ_B', code:'B', type:'single', required:true, title:'感到心情低落、沮喪或絕望', options:SCALE_PHQ},
+    {id:'PHQ_C', code:'C', type:'single', required:true, title:'入睡困難、睡不安穩或睡眠過多', options:SCALE_PHQ},
+    {id:'PHQ_D', code:'D', type:'single', required:true, title:'感覺疲倦或沒有活力', options:SCALE_PHQ},
+    {id:'PHQ_E', code:'E', type:'single', required:true, title:'食慾不振或吃太多', options:SCALE_PHQ},
+    {id:'PHQ_F', code:'F', type:'single', required:true, title:'覺得自己很糟、失敗，或讓自己或家人失望', options:SCALE_PHQ},
+    {id:'PHQ_G', code:'G', type:'single', required:true, title:'對事物專注有困難，例如閱讀報紙或看電視', options:SCALE_PHQ},
+    {id:'PHQ_H', code:'H', type:'single', required:true, title:'動作或說話速度緩慢，或煩躁或坐立不安', options:SCALE_PHQ},
+    {id:'PHQ_I', code:'I', type:'single', required:true, title:'有不如死掉或用某種方式傷害自己的念頭', options:SCALE_PHQ, safety:{min:1}},
+  ]},
+  {id:'audit', title:'酒精使用疾患確認檢測', intro:'下列問題是詢問您過去一年來使用酒精性飲料的情形', items:[
+    {id:'AUDIT_A', code:'A', type:'single', required:true, title:'您多久喝一次酒？', freq:true, options:'FREQ'},
+  ]},
+  {id:'hep', title:'肝炎', items:[
+    {id:'HEP_A', code:'A', type:'single', required:true, title:'請問您，關於B型肝炎', say:'請問您，關於B型肝炎，您的情況是？', options:[
+      {key:'B帶原',label:'曾檢驗過，有B型肝炎帶原',say:'檢驗過，有帶原',p:['有B型肝炎帶原','有b型肝炎','有帶原','是帶原者','帶原者','帶原','有b肝','有比肝','有B肝','陽性'],weak:['有']},
+      {key:'B無',label:'曾檢驗過，沒有B型肝炎',say:'檢驗過，沒有B型肝炎',p:['驗過沒有','檢查過沒有','驗過沒事','沒有b型肝炎','沒有b肝','沒有比肝','沒有帶原','陰性','正常','沒事'],weak:['沒有']},
+      {key:'B未驗',label:'沒有檢驗過',say:'沒有檢驗過',p:['沒有檢驗過','沒檢驗過','沒有驗過','沒驗過','沒有檢查過','沒檢查過','沒驗','沒有驗','沒檢查','從來沒驗','沒做過']},
+      {key:'B不知',label:'不知道／不確定',say:'不知道或不確定',p:['不知道','不確定','不清楚','忘了','忘記了','不記得']},
+    ]},
+    {id:'HEP_B', code:'B', type:'single', required:true, title:'請問您，關於C型肝炎', say:'請問您，關於C型肝炎，您的情況是？', options:[
+      {key:'C帶原',label:'曾檢驗過，有C型肝炎帶原',say:'檢驗過，有帶原',p:['有C型肝炎帶原','有c型肝炎','有帶原','是帶原者','帶原者','帶原','有c肝','有西肝','有C肝','陽性'],weak:['有']},
+      {key:'C無',label:'曾檢驗過，沒有C型肝炎',say:'檢驗過，沒有C型肝炎',p:['驗過沒有','檢查過沒有','驗過沒事','沒有c型肝炎','沒有c肝','沒有西肝','沒有帶原','陰性','正常','沒事'],weak:['沒有']},
+      {key:'C未驗',label:'沒有檢驗過',say:'沒有檢驗過',p:['沒有檢驗過','沒檢驗過','沒有驗過','沒驗過','沒有檢查過','沒檢查過','沒驗','沒有驗','沒檢查','從來沒驗','沒做過']},
+      {key:'C不知',label:'不知道／不確定',say:'不知道或不確定',p:['不知道','不確定','不清楚','忘了','忘記了','不記得']},
+    ]},
+    {id:'HEP_C', code:'C', type:'single', required:true, title:'是否有意願於桃醫／本院治療？', say:'是否有意願在桃園醫院或本院治療？', options:YES_NO_HAS},
+    {id:'HEP_D', code:'D', type:'multi', required:false, title:'是什麼原因不願治療？（複選）', say:'是什麼原因不願意治療？可以說一個或好幾個。',
+     showIf:{q:'HEP_C', eq:'無'}, options:[
+      {key:'經濟',label:'經濟考量',p:['經濟考量','經濟','錢','太貴','沒錢','費用','付不起']},
+      {key:'時間',label:'時間安排',p:['時間安排','時間','沒空','太忙','忙','上班','工作']},
+      {key:'他院',label:'於其他醫院治療中',p:['於其他醫院治療中','其他醫院','別的醫院','別家醫院','已經在治療','在治療','診所']},
+      {key:'已治癒',label:'已治癒',p:['已治癒','治好了','好了','痊癒','已經好']},
+      {key:'其他',label:'其他',p:['其他','別的原因','不想','沒有帶原','不需要']},
+    ]},
+  ]},
+  {id:'ecig', title:'電子菸相關', items:[
+    {id:'ECIG_A', code:'A', type:'single', required:false, unit:'count', title:'您過去一年認識的人之中，不包含您自己，大約有多少人曾使用電子菸(菸彈，不是加熱菸) ?',
+     say:'您過去一年認識的人之中，不包含您自己，大約有多少人曾使用電子菸？指的是菸彈，不是加熱菸。', options:[
+      {key:'0',label:'0人',say:'零人',range:[0,0],p:['沒有人','都沒有','一個都沒有','沒有','零個']},
+      {key:'1-2',label:'1–2人',say:'一到兩人',range:[1,2],p:['一兩個','一個','兩個']},
+      {key:'3-5',label:'3–5人',say:'三到五人',range:[3,5],p:['三五個','幾個']},
+      {key:'6-10',label:'6–10人',say:'六到十人',range:[6,10],p:[]},
+      {key:'11-20',label:'11–20人',say:'十一到二十人',range:[11,20],p:['十幾個']},
+      {key:'21-50',label:'21–50人',say:'二十一到五十人',range:[21,50],p:['二三十個','幾十個']},
+      {key:'>50',label:'超過50人',say:'超過五十人',range:[51,99999],p:['超過五十','很多很多','非常多']},
+      {key:'不清楚',label:'不清楚／不知道',say:'不清楚',p:['不清楚','不知道','不確定','不曉得']},
+     ]},
+    {id:'ECIG_B', code:'B', type:'single', required:false, unit:'count', title:'您認識的吸電子菸的人，不包含您自己，有多少人可能用依託咪酯(喪屍菸彈)?',
+     say:'您認識的吸電子菸的人，不包含您自己，有多少人可能用依託咪酯，也就是喪屍菸彈？', options:[
+      {key:'0',label:'0人',say:'零人',range:[0,0],p:['沒有人','都沒有','一個都沒有','沒有','零個']},
+      {key:'1-2',label:'1–2人',say:'一到兩人',range:[1,2],p:['一兩個','一個','兩個']},
+      {key:'3-5',label:'3–5人',say:'三到五人',range:[3,5],p:['三五個','幾個']},
+      {key:'6-10',label:'6–10人',say:'六到十人',range:[6,10],p:[]},
+      {key:'≥11',label:'11人以上',say:'十一人以上',range:[11,99999],p:['十幾個','很多']},
+      {key:'無法判斷',label:'不清楚／無法判斷',say:'不清楚',p:['不清楚','無法判斷','不知道','不確定','不曉得']},
+     ]},
+  ]},
+  {id:'confirm', title:'請再次確認', items:[
+    {id:'CONFIRM_A', code:'A', type:'single', required:true, title:'請再確認一次，你多久喝一次酒？', freq:true, options:'FREQ_REV'},
+  ]},
+  ]
+};
+
+const FREQ = [
+  {key:'從未',label:'從未',score:0,perMonth:[0,0],p:['從未','從來不喝','從來沒有','都不喝','不喝酒','沒有喝','沒喝','不喝','滴酒不沾','完全沒有','沒有']},
+  {key:'<1/月',label:'每月少於一次',score:1,perMonth:[0.01,1],p:['每月少於一次','少於一次','很少喝','很少','幾個月一次','一年幾次','過年過節','逢年過節','偶爾']},
+  {key:'2-4/月',label:'每月二到四次',score:2,perMonth:[1.01,4.99],p:['每月二到四次','一個月兩三次','一個月兩次','一個月三次','一個月四次','每週一次','一週一次','一個禮拜一次','一星期一次']},
+  {key:'2-3/週',label:'每週二到三次',score:3,perMonth:[5,15.99],p:['每週二到三次','一週兩三次','一個禮拜兩三次','一星期兩三次','一週兩次','一週三次']},
+  {key:'≥4/週',label:'一週超過四次',score:4,perMonth:[16,9999],p:['一週超過四次','超過四次','每天','天天','幾乎每天','每天都喝','一週四次','一週五次','一週六次'],weak:['常常','很常']},
+];
+SURVEY.sections.forEach(s=>s.items.forEach(q=>{
+  if(q.options==='FREQ') q.options=FREQ;
+  if(q.options==='FREQ_REV') q.options=FREQ.slice().reverse();
+}));
+
+const CONSISTENCY = [
+  {id:'飲酒頻率', a:'AUDIT_A', b:'CONFIRM_A', mode:'same', action:'void', added:false},
+  {id:'睡眠', a:'BSRS_A', b:'PHQ_C', mode:'opposite', highA:3, highB:2, action:'void', added:true,
+   rule:'一題答「完全沒有」，另一題答到最嚴重兩級（厲害以上／一半以上天數以上）'},
+  {id:'心情低落', a:'BSRS_D', b:'PHQ_B', mode:'opposite', highA:3, highB:2, action:'void', added:true,
+   rule:'一題答「完全沒有」，另一題答到最嚴重兩級'},
+  {id:'自殺／自傷念頭', a:'BSRS_F', b:'PHQ_I', mode:'opposite', highA:1, highB:1, action:'flag', added:true,
+   rule:'一題完全沒有、另一題有，不作廢，只標記請工作人員關心'},
+];
+
+const CN_DIGIT={'零':0,'〇':0,'○':0,'一':1,'壹':1,'么':1,'二':2,'兩':2,'貳':2,'三':3,'參':3,'四':4,'肆':4,'五':5,'伍':5,'六':6,'陸':6,'七':7,'柒':7,'八':8,'捌':8,'九':9,'玖':9};
+function normalize(t){
+  return String(t||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .replace(/[Ａ-Ｚａ-ｚ]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0))
+    .toLowerCase().replace(/臺/g,'台').replace(/(禮拜|星期|周)/g,'週')
+    .replace(/[\s，。、！？!?,.;；:：「」『』"'（）()～~…-]/g,'');
+}
+function cnToInt(s){
+  if(/^\d+$/.test(s)) return parseInt(s,10);
+  let total=0, num=0, seen=false;
+  for(const ch of s){
+    if(ch in CN_DIGIT){num=CN_DIGIT[ch];seen=true;}
+    else if(ch==='十'){total+=(seen?num:1)*10;num=0;seen=false;}
+    else if(ch==='百'){total+=num*100;num=0;seen=false;}
+    else if(ch==='千'){total+=num*1000;num=0;seen=false;}
+    else return null;
+  }
+  return total+num;
+}
+const NUM_RE=/(\d+(?:\.\d+)?|[零〇一二兩三四五六七八九十百千]+)/g;
+function findNumbers(t){
+  const out=[]; let m; NUM_RE.lastIndex=0;
+  while((m=NUM_RE.exec(t))){
+    const raw=m[1];
+    if(/^\d/.test(raw)){out.push({v:parseFloat(raw),i:m.index,raw});continue;}
+    let mm;
+    if((mm=raw.match(/^([一二兩三四五六七八九])([一二兩三四五六七八九])$/)) && CN_DIGIT[mm[2]]===CN_DIGIT[mm[1]]+1 || (mm=raw.match(/^(三)(五)$/))){
+      out.push({v:CN_DIGIT[mm[1]],v2:CN_DIGIT[mm[2]],i:m.index,raw});continue;}
+    const v=cnToInt(raw); if(v!==null) out.push({v,i:m.index,raw});
+  }
+  return out;
+}
+function extractDigits(text){
+  const t=String(text||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-0xFEE0)).replace(/洞/g,'0');
+  let out='';
+  for(const ch of t){ if(/\d/.test(ch)) out+=ch; else if(ch in CN_DIGIT) out+=String(CN_DIGIT[ch]); }
+  return out;
+}
+const YES_P=['沒錯','對的','對啊','對呀','正確','是的','是啊','可以','對','是','好','嗯','ok','yes','確定'];
+const NO_P=['不對','不是','錯了','不正確','錯','重來','不要','不好','不行','no','沒有','不'];
+function yesNo(text){
+  const t=normalize(text); if(!t) return null;
+  for(const p of NO_P) if(t.includes(p)) return 'no';
+  for(const p of YES_P) if(t.includes(p)) return 'yes';
+  return null;
+}
+const CMD={repeat:['再說一次','再唸一次','再念一次','重複一次','重複','聽不懂','聽不清楚','什麼意思','你說什麼','再講一次','蛤','什麼'],
+  back:['上一題','回上一題','前一題','改上一題'], skip:['跳過','下一題','不想回答','不想說'], pause:['暫停','等一下','等等']};
+function detectCommand(text){
+  const t=normalize(text);
+  for(const k of ['back','skip','pause','repeat']) for(const p of CMD[k]) if(t===p||t.endsWith(p)&&t.length<=p.length+2) return k;
+  return null;
+}
+function lastSegment(t){
+  const parts=t.split(/不對|不是不是|應該是|講錯|說錯|我是說|喔不|更正|改成/);
+  for(let i=parts.length-1;i>=0;i--) if(parts[i]) return parts[i];
+  return t;
+}
+function phraseHits(t,options){
+  const cands=[];
+  options.forEach((o,idx)=>{
+    const add=(p,weak)=>{const n=normalize(p); if(!n) return; let k=t.indexOf(n); while(k>=0){cands.push({idx,s:k,e:k+n.length,len:n.length,weak});k=t.indexOf(n,k+1);}};
+    add(o.label.replace(/^\d/,''),false); if(o.say) add(o.say,false);
+    (o.p||[]).forEach(p=>add(p,false)); (o.weak||[]).forEach(p=>add(p,true));
+  });
+  cands.sort((a,b)=>b.len-a.len||a.s-b.s);
+  const used=new Array(t.length).fill(false), hits=[];
+  for(const c of cands){
+    if(hits.some(h=>h.s===c.s&&h.e===c.e)){hits.push(c);continue;}
+    let free=true; for(let i=c.s;i<c.e;i++) if(used[i]){free=false;break;}
+    if(!free) continue; for(let i=c.s;i<c.e;i++) used[i]=true; hits.push(c);
+  }
+  return hits;
+}
+function parseMinutes(t){
+  if(/半(個)?小時/.test(t) && !/一個半|一點五/.test(t)) return 30;
+  let m=t.match(/(\d+|[零一二兩三四五六七八九十百]+)(個)?(半)?(小時|鐘頭)/);
+  if(m){const v=cnToInt(m[1]); if(v!==null) return v*60+(m[3]?30:0);}
+  m=t.match(/(\d+|[零一二兩三四五六七八九十百]+)(多)?分(鐘)?/);
+  if(m){const v=cnToInt(m[1]); if(v!==null) return v;}
+  return null;
+}
+function parsePerMonth(t){
+  if(/(每天|天天|每日|幾乎每天)/.test(t)) return 30;
+  const m=t.match(/(每|一|\d+|[兩二三四五六七八九十]+)?(個)?(月|週|年|天|日)/); if(!m) return null;
+  const n=(!m[1]||m[1]==='每'||m[1]==='一')?1:cnToInt(m[1]); if(!n) return null;
+  const unit={'月':1,'週':30/7,'年':1/12,'天':30,'日':30}[m[3]];
+  const after=t.slice(m.index+m[0].length);
+  if(!/次|杯|喝/.test(after)) return null;
+  const nt=findNumbers(after).find(x=>/次/.test(after.slice(x.i+x.raw.length,x.i+x.raw.length+1)));
+  const times=nt?(nt.v2!=null?(nt.v+nt.v2)/2:nt.v):(/次/.test(after)?1:null);
+  if(times==null) return null;
+  return times*unit/n;
+}
+function matchAnswer(q,text,confidence){
+  let t=normalize(text); if(!t) return {status:'none'};
+  t=lastSegment(t);
+  const opts=q.options;
+  let m=t.match(/(?:第|選)(\d|[一二兩三四五六七八九])(?:個|項|種|選項|號)?/);
+  if(m){const n=/\d/.test(m[1])?+m[1]:CN_DIGIT[m[1]]; if(n>=1&&n<=opts.length) return {status:'ok',idx:n-1,via:'ordinal'};}
+  if(opts.some(o=>o.num!=null)){
+    const mm=t.match(/^(?:我選|選)?(\d|[零一二兩三])(?:分)?$/);
+    if(mm){const n=/\d/.test(mm[1])?+mm[1]:CN_DIGIT[mm[1]]; const i=opts.findIndex(o=>o.num===n); if(i>=0) return {status:'ok',idx:i,via:'number'};}
+  }
+  if(q.freq){
+    const hits=phraseHits(t,opts).filter(h=>!h.weak);
+    const pm=parsePerMonth(t);
+    if(pm!=null){
+      const i=opts.findIndex(o=>pm>=o.perMonth[0]&&pm<=o.perMonth[1]);
+      if(i>=0) return {status:(hits.length&&hits.some(h=>h.idx!==i))?'confirm':'ok',idx:i,via:'freq',perMonth:Math.round(pm*10)/10};
+    }
+  }
+  if(opts.some(o=>o.range)){
+    let v=null,v2=null;
+    if(q.unit==='min'){v=parseMinutes(t);}
+    else{
+      const nums=findNumbers(t).filter(n=>!/^第/.test(t.slice(Math.max(0,n.i-1),n.i)));
+      if(nums.length){ if(nums[0].v2!=null){v=nums[0].v;v2=nums[0].v2;} else {v=nums[0].v; if(nums[1]) v2=nums[1].v;} }
+      if(/包/.test(t) && v!=null && v<=5){v=v*20; if(v2!=null) v2=v2*20;}
+      if(/十幾/.test(t)){v=11;v2=19;}
+    }
+    if(v!=null){
+      const find=x=>opts.findIndex(o=>o.range&&x>=o.range[0]&&x<=o.range[1]);
+      const i=find(v), j=v2!=null?find(v2):i;
+      if(i>=0&&i===j) return {status:'ok',idx:i,via:'number',value:v};
+      if(i>=0&&j>=0) return {status:'ambiguous',idxs:[i,j],via:'number'};
+    }
+  }
+  const hits=phraseHits(t,opts);
+  if(!hits.length) return {status:'none'};
+  const strong=[...new Set(hits.filter(h=>!h.weak).map(h=>h.idx))];
+  const all=[...new Set(hits.map(h=>h.idx))];
+  const lowConf=confidence>0&&confidence<0.45;
+  if(strong.length===1) return {status:lowConf?'confirm':'ok',idx:strong[0],via:'phrase'};
+  if(strong.length>1) return {status:'ambiguous',idxs:strong.slice(0,3),via:'phrase'};
+  if(all.length===1) return {status:'confirm',idx:all[0],via:'weak'};
+  return {status:'ambiguous',idxs:all.slice(0,3),via:'weak'};
+}
+function matchMulti(q,text){
+  const t=normalize(text); const hits=phraseHits(t,q.options);
+  return [...new Set(hits.filter(h=>!h.weak).map(h=>h.idx))].sort((a,b)=>a-b);
+}
+function checkConsistency(rules,answers,qById){
+  const res=[];
+  for(const r of rules){
+    const a=answers[r.a], b=answers[r.b]; if(a==null||b==null) continue;
+    let bad=false, detail='';
+    const la=qById[r.a].options.find(o=>o.key===a), lb=qById[r.b].options.find(o=>o.key===b);
+    if(r.mode==='same'){ bad=a!==b; }
+    else{ const sa=la.score, sb=lb.score; bad=(sa<=0&&sb>=r.highB)||(sb<=0&&sa>=r.highA); }
+    if(bad){ detail=`${r.id}：${qById[r.a].sectionTitle}「${la.label}」vs ${qById[r.b].sectionTitle}「${lb.label}」`; res.push({rule:r,detail}); }
+  }
+  return res;
+}
+
+{
+const DEFAULTS={endpoint:'',token:'',rate:0.95,maxVoiceTries:3,maxVoids:2,readNotices:true,uploadVoided:true,
+  idMinLen:4,idMaxLen:14,typeMode:false,revealPair:false};
+let S={...DEFAULTS};
+try{Object.assign(S,JSON.parse(localStorage.getItem('vs_settings')||'{}'));}catch(e){}
+const saveSettings=()=>{try{localStorage.setItem('vs_settings',JSON.stringify(S));}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+const QBY={}; const ALLQ=[];
+SURVEY.sections.forEach(sec=>sec.items.forEach(it=>{it.section=sec; if(it.id){it.sectionTitle=sec.title;QBY[it.id]=it;ALLQ.push(it);}}));
+const BASIC_IDS=['B_E','B_F','B_G','B_H'];
+
+let zhVoice=null, claudeTts=null, claudeDict=null, speakGen=0, lastSpoken='', dictOn=false;
+function pickVoice(){
+  const vs=('speechSynthesis' in window)?speechSynthesis.getVoices():[];
+  const tw=vs.filter(v=>/zh[-_]TW/i.test(v.lang)||/台灣|臺灣|Taiwan|Mei-Jia|美佳|Hanhan|HsiaoChen|Yating|Zhiwei/i.test(v.name));
+  zhVoice=tw.find(v=>/Google/.test(v.name))||tw.find(v=>/Natural|Online/.test(v.name))||tw[0]||null;
+  $('voiceInfo').textContent=zhVoice?('語音：'+zhVoice.name):(claudeTts?'語音：Claude 語音':'找不到台灣中文語音，只會顯示文字');
+}
+if('speechSynthesis' in window){pickVoice(); speechSynthesis.onvoiceschanged=pickVoice;}
+function chunks(text){
+  return String(text).replace(/\n+/g,'。').split(/(?<=[。！？；])/).flatMap(s=>{s=s.trim();if(!s)return[];const out=[];while(s.length>70){let k=s.lastIndexOf('，',70);if(k<20)k=70;out.push(s.slice(0,k+1));s=s.slice(k+1);}out.push(s);return out;});
+}
+async function speak(text){
+  if(R&&R.mode==='tap') return;
+  const g=++speakGen; setStatus('speaking','正在念…'); lastSpoken=normalize(text);
+  if(zhVoice){
+    for(const c of chunks(text)){
+      if(g!==speakGen) return;
+      await new Promise(res=>{
+        const u=new SpeechSynthesisUtterance(c); u.voice=zhVoice; u.lang=zhVoice.lang||'zh-TW'; u.rate=S.rate;
+        let done=false; const fin=()=>{if(!done){done=true;clearInterval(k);res();}};
+        u.onend=fin; u.onerror=fin; speechSynthesis.speak(u);
+        const k=setInterval(()=>{if(g!==speakGen){speechSynthesis.cancel();fin();} else if(!speechSynthesis.speaking) fin();},250);
+      });
+    }
+  } else if(claudeTts){
+    try{await claudeTts.speak(String(text).replace(/\n+/g,'。').slice(0,1900),{language:'zh-TW',rate:S.rate});}catch(e){}
+  } else { await sleep(Math.min(2500,300+String(text).length*40)); }
+  if(g===speakGen) setStatus('idle','');
+}
+function stopSpeak(){speakGen++; try{if('speechSynthesis' in window) speechSynthesis.cancel();}catch(e){} try{claudeTts&&claudeTts.stop();}catch(e){}}
+
+let actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),gn=actx.createGain();o.frequency.value=880;gn.gain.value=0.08;o.connect(gn);gn.connect(actx.destination);o.start();o.stop(actx.currentTime+0.12);}catch(e){}}
+
+// ===== 修復重點：優先使用原生 Web Speech API，且不因每題結束就強制重跳按鈕 =====
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let listenMode=SR?'webspeech':(claudeDict?'dictation':'type');
+let curListen=null;
+let micPermissionGranted=false;
+
+function abortListen(){ if(curListen){const c=curListen;curListen=null;c.cancel();} }
+
+function listen(){
+  if(S.typeMode||listenMode==='type') return listenType();
+  if(listenMode==='dictation'&&claudeDict) return listenDictation();
+  return listenWebSpeech();
+}
+
+function listenWebSpeech(){
+  return new Promise(res=>{
+    const rec=new SR();
+    rec.lang='zh-TW';
+    rec.interimResults=true;
+    rec.maxAlternatives=5;
+    rec.continuous=false;
+    let alts=null, err=null, done=false, heard=false;
+    const finish=v=>{
+      if(done) return;
+      done=true;
+      clearTimeout(tm);
+      curListen=null;
+      setStatus('idle','');
+      res(v);
+    };
+    rec.onstart=()=>{
+      micPermissionGranted=true;
+    };
+    rec.onresult=e=>{
+      const r=e.results[e.results.length-1];
+      if(r.isFinal){
+        alts=[];
+        for(let i=0;i<r.length;i++) alts.push({t:r[i].transcript,c:r[i].confidence||0});
+        setHeard(alts[0].t);
+      } else {
+        heard=true;
+        setHeard(r[0].transcript+'…');
+      }
+    };
+    rec.onspeechstart=()=>{heard=true;};
+    rec.onerror=e=>{err=e.error;};
+    rec.onend=()=>{
+      if(err==='not-allowed'||err==='service-not-allowed'||err==='audio-capture'||err==='network'){
+        finish({error:err});
+        return;
+      }
+      if(alts&&alts[0]&&alts[0].t.trim()) finish({alts});
+      else finish({silent:true});
+    };
+    curListen={cancel:()=>{try{rec.abort();}catch(e){} finish({cancelled:true});}};
+    const tm=setTimeout(()=>{try{rec.stop();}catch(e){}},heard?14000:10000);
+    beep();
+    setStatus('listening','請說出您的答案…');
+    try{rec.start();}catch(e){finish({error:'start-failed'});}
+  });
+}
+
+let dictBuf=null;
+function startDictation(){
+  if(!claudeDict) return Promise.resolve(false);
+  if(dictOn) return Promise.resolve(true);
+  return claudeDict.start().then(()=>{dictOn=true;micPermissionGranted=true;return true;}).catch(()=>{
+    showToast('沒有取得麥克風權限，請點選或打字作答');
+    return false;
+  });
+}
+let armedAt=0;
+function isEcho(t){const n=normalize(t); if(!n||!lastSpoken.includes(n)) return false; return n.length>=8||Date.now()-armedAt<1200;}
+
+function listenDictation(){
+  return new Promise(res=>{
+    let text='', partial='', done=false, tm=null, gap=null, idleRetries=0;
+    const finish=v=>{
+      if(done) return;
+      done=true;
+      clearTimeout(tm);
+      clearTimeout(gap);
+      curListen=null;
+      dictBuf=null;
+      $('micBtn').hidden=true;
+      setStatus('idle','');
+      res(v);
+    };
+    const arm=()=>{
+      $('micBtn').hidden=true;
+      armedAt=Date.now();
+      beep();
+      setStatus('listening','請說出您的答案…');
+      clearTimeout(tm);
+      tm=setTimeout(()=>finish((text+partial).trim()?{alts:[{t:text+partial,c:0}]}:{silent:true}),12000);
+    };
+    const showManualMic=()=>{
+      clearTimeout(tm);
+      const btn=$('micBtn');
+      btn.hidden=false;
+      btn.textContent='按一下，開始聽您說話';
+      setStatus('waitmic','請按下方的大按鈕，再說出答案');
+      btn.onclick=()=>{
+        btn.hidden=true;
+        startDictation().then(ok=>{
+          if(ok) arm();
+          else finish({error:'not_granted'});
+        });
+      };
+    };
+    dictBuf={
+      partial:t=>{if(isEcho(t))return;partial=t;setHeard(text+t+'…');clearTimeout(gap);gap=setTimeout(()=>finish({alts:[{t:text+partial,c:0}]}),2200);},
+      final:t=>{if(isEcho(t))return;text+=t;partial='';setHeard(text);clearTimeout(gap);gap=setTimeout(()=>finish({alts:[{t:text,c:0}]}),2200);},
+      idle:()=>{
+        if((text+partial).trim()){ finish({alts:[{t:text+partial,c:0}]}); return; }
+        // 若已授權且未達重試上限，自動重新啟動聽寫，避免每題都要重按
+        if(micPermissionGranted && idleRetries<2){
+          idleRetries++;
+          claudeDict.start().then(()=>{dictOn=true;arm();}).catch(()=>showManualMic());
+          return;
+        }
+        showManualMic();
+      }
+    };
+    curListen={cancel:()=>finish({cancelled:true})};
+    if(dictOn){
+      arm();
+    } else if(micPermissionGranted && claudeDict){
+      claudeDict.start().then(()=>{dictOn=true;arm();}).catch(()=>showManualMic());
+    } else {
+      showManualMic();
+    }
+  });
+}
+
+function listenType(){
+  return new Promise(res=>{
+    const box=$('typeBox'), inp=$('typeIn'); box.hidden=false; inp.value='';
+    setStatus('listening','測試模式：請在下方打字，代替說話');
+    let done=false; const finish=v=>{if(done)return;done=true;curListen=null;box.hidden=!S.typeMode;$('typeGo').onclick=null;inp.onkeydown=null;setStatus('idle','');res(v);};
+    const go=()=>{const t=inp.value.trim(); if(t){setHeard(t);finish({alts:[{t,c:0}]});} else finish({silent:true});};
+    $('typeGo').onclick=go; inp.onkeydown=e=>{if(e.key==='Enter')go();};
+    curListen={cancel:()=>finish({cancelled:true})};
+  });
+}
+
+async function switchFromWebSpeech(err){
+  if(claudeDict){
+    listenMode='dictation';
+    await speak('這個頁面要先按按鈕才能聽您說話。');
+  } else {
+    listenMode='type';
+    $('typeBox').hidden=false;
+    showToast('麥克風無法使用（'+err+'），已改成點選與打字。');
+  }
+}
+
+function setStatus(kind,text){const b=$('status');b.dataset.k=kind;$('statusText').textContent=text||'';}
+function setHeard(t){$('heard').textContent=t?('聽到：'+t):'';}
+function showToast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,6000);}
+function show(id){for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==id;}
+
+let R;
+function newRun(keepBasic){
+  const prev=R;
+  R={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),attempt:keepBasic?prev.attempt+1:1,
+     mode:keepBasic?prev.mode:'voice',voids:keepBasic?prev.voids:0,answers:{},raw:{},method:{},flags:[],started:new Date().toISOString(),voidNotes:keepBasic?prev.voidNotes:[]};
+  if(keepBasic) for(const k of BASIC_IDS){if(k in prev.answers){R.answers[k]=prev.answers[k];R.raw[k]=prev.raw[k];R.method[k]=prev.method[k];}}
+}
+function buildFlow(){
+  const f=[];
+  SURVEY.sections.forEach(sec=>sec.items.forEach(it=>{
+    if(it.type==='notice'&&!S.readNotices&&R.attempt>1) return;
+    if(it.showIf && R.answers[it.showIf.q]!==it.showIf.eq) return;
+    f.push(it);
+  }));
+  return f;
+}
+const optSay=o=>o.say||o.label;
+function listOptions(q){const os=q.options.map(optSay);return os.length>1?os.slice(0,-1).join('、')+'，或是'+os[os.length-1]:os[0];}
+
+let tapResolve=null;
+function renderQuestion(q,flowPos,flowLen){
+  show('qView');
+  const sec=q.section;
+  $('secTitle').textContent=sec.title; $('progBar').style.width=Math.round(flowPos/flowLen*100)+'%';
+  $('progText').textContent=`${flowPos+1} / ${flowLen}`;
+  $('secIntro').textContent=sec.intro||''; $('secIntro').hidden=!sec.intro;
+  $('qCode').textContent=q.type==='notice'?'說明':q.code+(q.required?' ・必答':' ・可不答');
+  $('qTitle').textContent=q.title; $('qNote').textContent=q.type==='notice'?'':(q.note||''); $('qNote').hidden=q.type==='notice'||!q.note;
+  $('qText').hidden=q.type!=='notice'; $('qText').textContent=q.type==='notice'?q.text:'';
+  setHeard('');
+  const box=$('opts'); box.innerHTML=''; box.className='opts'+(q.options&&q.options.length>5?' many':'');
+  const cur=R.answers[q.id];
+  if(q.type==='single'){
+    q.options.forEach((o,i)=>{const b=document.createElement('button');b.className='opt'+(cur===o.key?' on':'');b.textContent=o.label;b.onclick=()=>tapResolve&&tapResolve({idx:i});box.appendChild(b);});
+  } else if(q.type==='multi'){
+    const sel=new Set(cur||[]);
+    q.options.forEach((o,i)=>{const b=document.createElement('button');b.className='opt'+(sel.has(o.key)?' on':'');b.textContent=o.label;b.onclick=()=>{b.classList.toggle('on');};b.dataset.k=o.key;box.appendChild(b);});
+    const d=document.createElement('button');d.className='done';d.textContent='選好了';d.onclick=()=>{const ks=[...box.querySelectorAll('.opt.on')].map(x=>x.dataset.k);tapResolve&&tapResolve({keys:ks});};box.appendChild(d);
+  } else if(q.type==='idcode'){
+    box.className='opts id';
+    box.innerHTML=`<input id="idIn" inputmode="numeric" autocomplete="off" placeholder="請輸入學員編碼" value="${esc(cur||'')}"><button class="done" id="idOk">確認</button>`;
+    $('idOk').onclick=()=>{const v=extractDigits($('idIn').value);tapResolve&&tapResolve({digits:v});};
+  } else if(q.type==='notice'){
+    const b=document.createElement('button');b.className='done';b.textContent='下一步';b.onclick=()=>tapResolve&&tapResolve({next:true});box.appendChild(b);
+  }
+  if(!q.required&&q.type!=='notice'){const s=document.createElement('button');s.className='skip';s.textContent='跳過這題';s.onclick=()=>tapResolve&&tapResolve({skip:true});box.appendChild(s);}
+}
+function waitTap(){return new Promise(r=>{tapResolve=v=>{tapResolve=null;r(v);};});}
+
+async function askQuestion(q){
+  let tapped=null; const tapP=waitTap().then(v=>{tapped=v;stopSpeak();abortListen();return v;});
+  const raw=[];
+  const voice=(async()=>{
+    if(R.mode==='tap'){setStatus('waittap','請點選答案');return null;}
+    if(q.type==='notice'){
+      if(S.readNotices) await speak(q.title+'。'+q.text);
+      if(tapped) return null;
+      if(!zhVoice&&!claudeTts) return null;
+      await sleep(1200); return tapped?null:{next:true,method:'語音'};
+    }
+    let prompt=(q.say||q.title)+((q.type==='single'||q.type==='multi')&&!q.noList?'。請回答：'+listOptions(q)+'。':'');
+    let tries=0, pendingConfirm=null;
+    while(!tapped){
+      await speak(prompt); if(tapped) return null;
+      const r=await listen(); if(tapped||r.cancelled) return null;
+      if(r.error){
+        await switchFromWebSpeech(r.error);
+        if(listenMode==='type'&&!S.typeMode){await speak('請直接點選螢幕上的答案。');return null;}
+        continue;
+      }
+      if(r.silent){
+        tries++; raw.push('（沒聲音）');
+        if(tries>=S.maxVoiceTries) break;
+        prompt=pendingConfirm?'我沒有聽到。請說「對」或「不對」。':'我沒有聽到您的聲音，請再說一次。'+(q.options?'可以回答：'+listOptions(q)+'。':'');
+        continue;
+      }
+      const text=r.alts[0].t; raw.push(text);
+      if(pendingConfirm){
+        const yn=yesNo(text);
+        if(yn==='yes') return {...pendingConfirm,method:'語音（確認）',raw};
+        if(yn==='no'){pendingConfirm=null;tries++; if(tries>=S.maxVoiceTries) break; prompt='好的，請再說一次您的答案。';continue;}
+        pendingConfirm=null;
+      }
+      const cmd=detectCommand(text);
+      if(cmd==='repeat'){prompt=(q.say||q.title)+(q.options?'。請回答：'+listOptions(q)+'。':'');continue;}
+      if(cmd==='back') return {back:true};
+      if(cmd==='skip'&&!q.required) return {skip:true,method:'語音'};
+      if(cmd==='pause'){await speak('好的，先暫停。要繼續時請按螢幕上的答案。');return null;}
+      if(q.type==='idcode'){
+        const d=extractDigits(r.alts.map(a=>a.t).find(a=>{const x=extractDigits(a);return x.length>=S.idMinLen&&x.length<=S.idMaxLen;})||text);
+        if(d.length<S.idMinLen||d.length>S.idMaxLen){tries++; if(tries>=S.maxVoiceTries) break;
+          prompt=d?`我聽到的是 ${d.split('').join('、')}，長度好像不太對。請再一個數字一個數字唸一次。`:'我沒有聽到數字。請一個數字一個數字唸出您的學員編碼。';continue;}
+        $('idIn')&&($('idIn').value=d);
+        pendingConfirm={value:d}; prompt=`您的學員編碼是：${d.split('').join('、')}。對嗎？請說對或不對。`; continue;
+      }
+      if(q.type==='multi'){
+        const idxs=matchMulti(q,text);
+        if(!idxs.length){tries++; if(tries>=S.maxVoiceTries) break; prompt='不好意思，我沒有聽懂。可以回答：'+listOptions(q)+'。';continue;}
+        const keys=idxs.map(i=>q.options[i].key);
+        pendingConfirm={value:keys}; prompt='您選的是：'+idxs.map(i=>optSay(q.options[i])).join('、')+'。對嗎？'; continue;
+      }
+      if(q.id==='B_E' && q.refuse && q.refuse.some(p=>normalize(text).includes(normalize(p))) && !/^(好|可以|同意|知道了)/.test(normalize(text))){
+        return {refuse:true,raw};
+      }
+      let m=null;
+      for(const a of r.alts){const x=matchAnswer(q,a.t,a.c); if(x.status==='ok'||x.status==='confirm'){m=x;break;} if(!m) m=x;}
+      if(m.status==='ok') return {value:q.options[m.idx].key,method:'語音',raw};
+      tries++;
+      if(m.status==='confirm'){pendingConfirm={value:q.options[m.idx].key};prompt=`您的回答是「${optSay(q.options[m.idx])}」，對嗎？請說對或不對。`;tries--;if(raw.length>S.maxVoiceTries*2)break;continue;}
+      if(tries>=S.maxVoiceTries) break;
+      if(m.status==='ambiguous'){const os=m.idxs.map(i=>'「'+optSay(q.options[i])+'」');prompt='請問您的意思是'+os.slice(0,-1).join('、')+'，還是'+os[os.length-1]+'？';continue;}
+      prompt='不好意思，我沒有聽清楚。請從這幾個選項回答：'+listOptions(q)+'。';
+    }
+    if(!tapped){await speak('沒關係，請直接用手點選螢幕上的答案。'); setStatus('waittap','請點選答案');}
+    return null;
+  })();
+  const v=await Promise.race([tapP,voice.then(x=>x||tapP)]);
+  if(v&&v.method) return {...v,raw};
+  if(v.idx!=null) return {value:q.options[v.idx].key,method:'點選',raw};
+  if(v.keys) return {value:v.keys,method:'點選',raw};
+  if(v.digits!=null){
+    if(v.digits.length<S.idMinLen||v.digits.length>S.idMaxLen){showToast('編碼長度不對，請再檢查一次');return askQuestion(q);}
+    return {value:v.digits,method:'輸入',raw};
+  }
+  if(v.skip) return {skip:true,method:'點選',raw};
+  if(v.next) return {next:true};
+  if(v.repeat) return askQuestion(q);
+  return v;
+}
+
+async function run(){
+  let flow=buildFlow(), pos=0, lastSec=null;
+  if(R.attempt>1){pos=flow.findIndex(it=>it.section.id!=='basic');}
+  while(pos<flow.length){
+    const q=flow[pos];
+    renderQuestion(q,pos,flow.length);
+    if(q.section!==lastSec&&q.section.intro&&q.type!=='notice'){lastSec=q.section; await speak(q.section.title+'。'+q.section.intro);} else lastSec=q.section;
+    const a=await askQuestion(q);
+    if(a.back){ do{pos--;}while(pos>0&&flow[pos].type==='notice'); pos=Math.max(0,pos); if(R.attempt>1&&BASIC_IDS.includes(flow[pos].id)) pos=flow.findIndex(it=>it.section.id!=='basic'); continue;}
+    if(a.refuse){await speak(q.note); show('pauseView'); $('pauseText').textContent=q.note; await new Promise(r=>$('pauseGo').onclick=r); continue;}
+    if(q.type!=='notice'){
+      if(a.skip){delete R.answers[q.id]; R.method[q.id]='跳過';}
+      else{R.answers[q.id]=a.value; R.method[q.id]=a.method;}
+      if(a.raw&&a.raw.length) R.raw[q.id]=a.raw;
+      if(!a.skip&&q.type==='single'){
+        const o=q.options.find(x=>x.key===a.value);
+        renderQuestion(q,pos,flow.length);
+        await speak('好，'+optSay(o)+'。');
+        if(q.safety&&o.score>=q.safety.min){
+          if(!R.flags.includes(q.id)) R.flags.push(q.id);
+          if(R.mode==='tap') showToast('謝謝您願意告訴我們。填完問卷後，請跟工作人員說一聲，我們會關心您。');
+          await speak('謝謝您願意告訴我們。填完問卷後，請記得跟工作人員說一聲，我們會關心您。');
+        } else if(q.safety) R.flags=R.flags.filter(x=>x!==q.id);
+      }
+      if(q.type==='idcode') await speak('好，謝謝。');
+    }
+    flow=buildFlow(); pos=flow.indexOf(q)+1;
+  }
+  await finish();
+}
+
+function scores(){
+  const sc=id=>{const q=QBY[id];const o=q.options.find(x=>x.key===R.answers[id]);return o?o.score:null;};
+  const sum=ids=>{let t=0;for(const i of ids){const v=sc(i);if(v==null)return '';t+=v;}return t;};
+  return {'BSRS-5總分(A-E)':sum(['BSRS_A','BSRS_B','BSRS_C','BSRS_D','BSRS_E']),'BSRS自殺想法(F)':sc('BSRS_F')??'',
+    'PHQ-9總分':sum('ABCDEFGHI'.split('').map(c=>'PHQ_'+c)),'尼古丁依賴(FTND)分數':sum(['SMOKE_B','SMOKE_C','SMOKE_D','SMOKE_E','SMOKE_F','SMOKE_G']),
+    '手機遊戲量表總分':sum(['GAME_A','GAME_B','GAME_C','GAME_D'])};
+}
+const colName=q=>`${q.sectionTitle}${q.code} ${q.title.replace(/\s+/g,'').slice(0,18)}`;
+function buildRecord(status,notes){
+  const cols=['送出時間','紀錄編號','狀態','第幾次作答','學員編碼','到診時間','看診身份'];
+  const row={'送出時間':new Date().toLocaleString('zh-TW',{hour12:false}),'紀錄編號':R.id,'狀態':status,'第幾次作答':R.attempt,
+    '學員編碼':R.answers.B_F||'', '到診時間':label('B_G'),'看診身份':label('B_H')};
+  for(const q of ALLQ){ if(['B_F','B_G','B_H'].includes(q.id)) continue; const c=colName(q); cols.push(c); row[c]=label(q.id); }
+  const sc=scores(); for(const k in sc){cols.push(k);row[k]=sc[k];}
+  const ex={'填答模式':R.mode==='tap'?'自己點選':'語音','需優先關懷':R.flags.map(id=>QBY[id]?QBY[id].sectionTitle+QBY[id].code:id).join('、'),'前後不一致說明':notes||'',
+    '作答方式':ALLQ.map(q=>R.method[q.id]?q.id+':'+R.method[q.id]:'').filter(Boolean).join('; '),
+    '語音辨識原文':JSON.stringify(R.raw),'開始時間':new Date(R.started).toLocaleString('zh-TW',{hour12:false})};
+  for(const k in ex){cols.push(k);row[k]=ex[k];}
+  return {token:S.token,submissionId:R.id+'-'+R.attempt,columns:cols,row};
+}
+function label(id){const q=QBY[id],v=R.answers[id]; if(v==null) return ''; if(q.type==='idcode') return v;
+  if(Array.isArray(v)) return v.map(k=>q.options.find(o=>o.key===k).label).join('、'); const o=q.options.find(o=>o.key===v); return o?o.label:v;}
+
+async function upload(rec){
+  if(!S.endpoint) return {ok:false,reason:'尚未設定上傳網址，資料沒有上傳'};
+  try{
+    const r=await fetch(S.endpoint,{method:'POST',body:JSON.stringify(rec),redirect:'follow'});
+    const j=await r.json().catch(()=>({ok:r.ok})); if(j.ok) return {ok:true}; return {ok:false,reason:j.error||'上傳被拒絕'};
+  }catch(e){
+    try{await fetch(S.endpoint,{method:'POST',mode:'no-cors',body:JSON.stringify(rec)});return {ok:true,unsure:true};}
+    catch(e2){ queue(rec); return {ok:false,reason:'網路連不上，已暫存在這台裝置，之後會自動補送',queued:true}; }
+  }
+}
+function queue(rec){try{const q=JSON.parse(localStorage.getItem('vs_queue')||'[]');q.push(rec);localStorage.setItem('vs_queue',JSON.stringify(q));}catch(e){}}
+async function flushQueue(){
+  if(!S.endpoint) return; let q=[]; try{q=JSON.parse(localStorage.getItem('vs_queue')||'[]');}catch(e){return;}
+  if(!q.length) return; const left=[];
+  for(const rec of q){try{const r=await fetch(S.endpoint,{method:'POST',body:JSON.stringify(rec)});const j=await r.json();if(!j.ok)left.push(rec);}catch(e){left.push(rec);}}
+  try{localStorage.setItem('vs_queue',JSON.stringify(left));}catch(e){}
+}
+
+async function finish(){
+  const bad=checkConsistency(CONSISTENCY,R.answers,QBY);
+  const voids=bad.filter(b=>b.rule.action==='void'), flags=bad.filter(b=>b.rule.action==='flag');
+  flags.forEach(f=>{const k='不一致:'+f.rule.id; if(!R.flags.includes(k)) R.flags.push(k);});
+  const notes=bad.map(b=>(b.rule.action==='void'?'[作廢] ':'[標記] ')+b.detail).join('；');
+  if(voids.length){
+    R.voids++; R.voidNotes.push(notes);
+    if(S.uploadVoided) upload(buildRecord('作廢',notes));
+    show('voidView');
+    if(R.voids>=S.maxVoids){
+      $('voidText').textContent='您這次的回答，前後仍有不一致的地方。請到 11 號診間，由工作人員協助您現場填寫問卷。謝謝您！';
+      $('voidPair').textContent=S.revealPair?notes:''; $('voidGo').hidden=true; $('voidEnd').hidden=false;
+      await speak($('voidText').textContent); return;
+    }
+    $('voidText').textContent='您前後有題目的回答不一致，所以這一次的作答會作廢。請您再仔細、認真地回答一次，謝謝您！';
+    $('voidPair').textContent=S.revealPair?notes:''; $('voidGo').hidden=false; $('voidEnd').hidden=true;
+    await speak($('voidText').textContent+'準備好了，請按「重新作答」。');
+    await new Promise(r=>$('voidGo').onclick=r);
+    newRun(true); return run();
+  }
+  const rec=buildRecord('完成',notes);
+  show('doneView'); $('doneSum').innerHTML=`<div><b>學員編碼</b>${esc(R.answers.B_F)}</div><div><b>到診時間</b>${esc(label('B_G'))}</div><div><b>完成時間</b>${esc(rec.row['送出時間'])}</div><div><b>紀錄編號</b>${esc(R.id)}</div>`;
+  $('doneCare').hidden=!R.flags.length;
+  $('upState').textContent='正在上傳…';
+  await speak('問卷已經完成，謝謝您！請把這個畫面給工作人員看。'+(R.flags.length?'也請記得跟工作人員說一聲，我們會關心您。':''));
+  const u=await upload(rec);
+  $('upState').textContent=u.ok?(u.unsure?'已送出（無法確認試算表回覆）':'已上傳到試算表'):u.reason;
+  $('staffJson').textContent=JSON.stringify(rec.row,null,1);
+}
+
+function openSettings(){
+  show('setView');
+  $('sEndpoint').value=S.endpoint; $('sToken').value=S.token; $('sRate').value=S.rate; $('sType').checked=S.typeMode; $('sNotices').checked=S.readNotices;
+  $('sReveal').checked=S.revealPair; $('sVoided').checked=S.uploadVoided; $('sMin').value=S.idMinLen; $('sMax').value=S.idMaxLen;
+}
+$('setBtn').onclick=openSettings;
+$('sSave').onclick=()=>{S.endpoint=$('sEndpoint').value.trim();S.token=$('sToken').value.trim();S.rate=+$('sRate').value||0.95;S.typeMode=$('sType').checked;
+  S.readNotices=$('sNotices').checked;S.revealPair=$('sReveal').checked;S.uploadVoided=$('sVoided').checked;S.idMinLen=+$('sMin').value||4;S.idMaxLen=+$('sMax').value||14;
+  saveSettings(); $('typeBox').hidden=!S.typeMode; show('startView');};
+$('sTest').onclick=async()=>{S.endpoint=$('sEndpoint').value.trim();S.token=$('sToken').value.trim();$('sTestOut').textContent='測試中…';
+  try{const r=await fetch(S.endpoint);const j=await r.json();$('sTestOut').textContent=j.ok?'連線成功：'+(j.msg||''):'有回應，但不是預期內容';}catch(e){$('sTestOut').textContent='連不上（若在 claude.ai 預覽頁，這是正常的：預覽頁不能連外）';}};
+$('sVoice').onclick=()=>{S.rate=+$('sRate').value||0.95;speak('您好，這是語音測試。請問您最近一星期睡得好嗎？');};
+$('restart').onclick=()=>location.reload();
+$('voidEnd').onclick=()=>location.reload();
+$('again').onclick=()=>location.reload();
+$('repeatBtn').onclick=()=>tapResolve&&tapResolve({repeat:true});
+$('backBtn').onclick=()=>tapResolve&&tapResolve({back:true});
+
+function begin(mode){
+  try{if('speechSynthesis' in window) speechSynthesis.speak(new SpeechSynthesisUtterance(''));}catch(e){}
+  flushQueue(); newRun(false); R.mode=mode; $('typeBox').hidden=!S.typeMode||mode==='tap'; updateModeBtn();
+  if(mode==='voice'&&listenMode==='dictation'&&claudeDict) startDictation();
+  beep();
+}
+$('startBtn').onclick=async()=>{
+  begin('voice');
+  await speak('您好，歡迎填寫酒癮複診問卷。我會一題一題念給您聽，請在聽到「嗶」一聲之後，直接說出您的答案。聽不清楚時，可以說「再說一次」；想改上一題，可以說「上一題」。您也可以隨時用手點選答案。');
+  run();
+};
+$('tapBtn').onclick=()=>{begin('tap'); run();};
+function updateModeBtn(){const tap=R&&R.mode==='tap'; $('modeBtn').textContent=tap?'改用說的回答':'改成自己點選'; $('repeatBtn').hidden=tap; if(tap){$('micBtn').hidden=true;setHeard('');}}
+$('modeBtn').onclick=()=>{
+  if(!R) return;
+  if(R.mode==='tap'){R.mode='voice'; if(listenMode==='dictation'&&claudeDict) startDictation(); showToast('改用說的回答，聽到「嗶」一聲後請說出答案');}
+  else {R.mode='tap'; stopSpeak(); showToast('改成自己點選作答'); }
+  updateModeBtn(); $('typeBox').hidden=!S.typeMode||R.mode==='tap';
+  tapResolve&&tapResolve({repeat:true});
+};
+
+if(window.claude&&window.claude.use){
+  window.claude.use('tts').then(t=>{if(t){claudeTts=t;pickVoice();}}).catch(()=>{});
+  window.claude.use('dictation').then(d=>{if(d){claudeDict=d;
+    d.onPartial(({text})=>dictBuf&&dictBuf.partial(text)); d.onFinal(({text})=>dictBuf&&dictBuf.final(text));
+    d.onState(({state})=>{if(state==='listening'){dictOn=true;micPermissionGranted=true;} if(state==='idle'){dictOn=false; dictBuf&&dictBuf.idle();}});
+    if(!SR && window.self!==window.top) listenMode='dictation';
+  }}).catch(()=>{});
+}
+if(!SR && !claudeDict) $('micInfo').textContent='這個瀏覽器不支援語音辨識，請用 Chrome。現在可以點選或打字作答。';
+}
+</script>
+</body>
+</html>
